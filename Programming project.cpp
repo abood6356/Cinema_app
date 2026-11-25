@@ -5,8 +5,8 @@ using namespace std;
 int main()
 {
 	cout << "Hello CMake." << endl;
-	cout << "We're fried";
-	cout << "Visual Studio git pull and push test";
-	cout << "Visual studio git push test";
+	cout << "We're fried" << endl;
+	cout << "Visual Studio git pull and push test" << endl;
+	cout << "Visual studio git push test" << endl;
 	return 0;
 }
