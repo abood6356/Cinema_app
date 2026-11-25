@@ -6,3 +6,5 @@
 !README.md
 !CMakeLists.txt
 !CMakePresets.json
+out/
+.vs/
