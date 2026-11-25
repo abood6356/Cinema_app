@@ -4,3 +4,5 @@
 !*.h
 !.gitignore
 !README.md
+!CMakeLists.txt
+!CMakePresets.json
