@@ -5,8 +5,8 @@
 
 struct Team {
 	int ID;
-	string name;
-	string city;
+	std::string name;
+	std::string city;
 	int played;
 	int wins;
 	int draws;
@@ -19,24 +19,25 @@ struct Team {
 struct Player {
 	bool type; //type=1 for outfield players, type=0 for goalkeepers
 	int ID;
-	string name;
+	std::string name;
 	int teamID;
 	int shirtnumber;
 	int goals;
 };
 
 struct Match {
+	int ID;
 	int hometeamID;
 	int awayteamID;
 	int weeknumber;
 	int homegoals;
 	int awaygoals;
-	string status; //"Scheduled" or "Played"
+	std::string status; //"Scheduled" or "Played"
 };
 
 struct User {
 	bool type; //type=1 for admin, type=0 for fan
 	int ID;
-	string name;
-	string password;
+	std::string name;
+	std::string password;
 };
