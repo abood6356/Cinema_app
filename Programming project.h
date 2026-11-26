@@ -3,6 +3,11 @@
 #include <iostream>
 #include <string>
 
+const int MAX_USERS = 10;
+const int MAX_TEAMS = 16;
+const int MAX_PLAYERS = MAX_TEAMS * 22;
+const int MAX_MATCHES = (MAX_TEAMS * (MAX_TEAMS - 1)) / 2;
+
 struct Team {
 	int ID;
 	std::string name;
