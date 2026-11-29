@@ -33,6 +33,6 @@ struct booking {
 struct users{
 	bool user_type; //1 for admin, 0 for customer
 	int ID;
-	std::string name;
+	std::string user;
 	std::string password;
 };
