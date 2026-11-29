@@ -25,6 +25,7 @@ struct show {
 	int ID;
 	int movie_ID;
 	int hall_number;
+	int day, month, year;
 	int show_time_hrs;
 	int show_time_min;
 	char seat_map[ROWS][COLS]; // 'O' free, 'X' booked
@@ -92,9 +93,9 @@ void print_shows_of_movie(int movie_ID, const show shows[], int show_count); // 
 
 // A2: add show (movie exists, valid time, no hall clash)
 bool hall_clashes(const show shows[], int show_count, const movie movies[], int movie_count,
-	int hall_number, int hrs, int min, int duration);
+	int hall_number, int day, int month, int year, int hrs, int min, int duration);
 result add_show(show shows[], int& show_count, const movie movies[], int movie_count,
-	int movie_ID, int hall_number, int hrs, int min);                         // logic
+	int movie_ID, int hall_number, int day, int month, int year, int hrs, int min); // logic
 void add_show_console(show shows[], int& show_count, const movie movies[], int movie_count);
 
 // A3: occupancy and revenue reports

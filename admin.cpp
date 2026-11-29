@@ -17,9 +17,11 @@ void print_shows_of_movie(int movie_ID, const show shows[], int show_count) {} /
 
 // ---------- A2: add show ----------
 bool hall_clashes(const show shows[], int show_count, const movie movies[], int movie_count,
-	int hall_number, int hrs, int min, int duration) { return false; } // TODO A2
+	int hall_number, int day, int month, int year, int hrs, int min, int duration) {
+	return false;} // TODO A2
 result add_show(show shows[], int& show_count, const movie movies[], int movie_count,
-	int movie_ID, int hall_number, int hrs, int min) { return OK; } // TODO A2
+	int movie_ID, int hall_number, int day, int month, int year, int hrs, int min) {
+	return OK;} // TODO A2
 void add_show_console(show shows[], int& show_count, const movie movies[], int movie_count) {} // TODO A2
 
 // ---------- A3: occupancy and revenue reports ----------
