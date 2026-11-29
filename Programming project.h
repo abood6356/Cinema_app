@@ -17,7 +17,7 @@ struct show {
 	int hall_number;
 	int show_time_hrs;
 	int show_time_min;
-	int seat_map[5][8];
+	char seat_map[5][8];
 };
 
 struct booking {
@@ -36,3 +36,4 @@ struct users{
 	std::string user;
 	std::string password;
 };
+
