@@ -1,5 +1,5 @@
 ﻿// Phase 0: shared helpers used by both teams.
-// Dummy bodies: they compile and return a placeholder. Replace each TODO.
+// done
 #include "cinema_app.h"
 using namespace std;
 
