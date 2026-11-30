@@ -9,10 +9,10 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
-project ("Programming project")
+project ("cinema_app")
 
 # Add source to this project's executable.
-add_executable (CMakeTarget "Programming project.cpp" "Programming project.h" "core.cpp" "admin.cpp" "customer.cpp")
+add_executable (CMakeTarget "cinema_app.cpp" "cinema_app.h" "core.cpp" "admin.cpp" "customer.cpp")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET CMakeTarget PROPERTY CXX_STANDARD 20)
