@@ -1,6 +1,6 @@
 ﻿// Phase 1: Admin team (A1, A2, A3).
 // Dummy bodies: they compile and return a placeholder. Replace each TODO.
-#include "Programming project.h"
+#include "cinema_app.h"
 using namespace std;
 
 // ---------- A1: dashboard, add movie, list movies + shows ----------

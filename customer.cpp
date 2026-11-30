@@ -1,6 +1,6 @@
 ﻿// Phase 1: Customer + Accounts team (C1, C2, C3, C4).
 // Dummy bodies: they compile and return a placeholder. Replace each TODO.
-#include "Programming project.h"
+#include "cinema_app.h"
 using namespace std;
 
 // ---------- C1: start screen, login system ----------
