@@ -32,12 +32,9 @@ int main()
     int show_count = 4;
 
     // Initialize all seat maps to 'O' (free)
+    // Initialize all seat maps to 'O' (free)
     for (int i = 0; i < MAX_SHOWS; i++) {
-        for (int j = 0; j < ROWS; j++) {
-            for (int k = 0; k < COLS; k++) {
-                shows[i].seat_map[j][k] = 'O';
-            }
-        }
+        init_seats(shows[i]);
     }
 
 }
