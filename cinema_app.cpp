@@ -1,4 +1,4 @@
-﻿#include "Programming project.h"
+﻿#include "cinema_app.h"
 using namespace std;
 
 int main()
