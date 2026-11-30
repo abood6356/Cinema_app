@@ -63,10 +63,58 @@ string format_time(int hrs, int min) {
 	return formatted_time;
 }
 
-int find_movie(const movie movies[], int movie_count, int movie_ID) { return -1; } // TODO
-int find_show(const show shows[], int show_count, int show_ID) { return -1; } // TODO
-int find_booking(const booking bookings[], int booking_count, int booking_ID) { return -1; } // TODO
-int find_user(const users user_list[], int user_count, string name) { return -1; } // TODO
+int find_movie(const movie movies[], int movie_count, int movie_ID) {
+	for (int i = 0; i < movie_count; i++) {
+		if (movies[i].ID == movie_ID) {
+			return i;
+		}
+	}
+	return -1;
+}
 
-void init_seats(show& the_show) {} // TODO
-int count_free_seats(const show& the_show) { return 0; } // TODO
+int find_show(const show shows[], int show_count, int show_ID) {
+	for (int i = 0; i < show_count; i++) {
+		if (shows[i].ID == show_ID) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+int find_booking(const booking bookings[], int booking_count, int booking_ID) {
+	for (int i = 0; i < booking_count; i++) {
+		if (bookings[i].ID == booking_ID) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+int find_user(const users user_list[], int user_count, string name) {
+	for (int i = 0; i < user_count; i++) {
+		if (to_lower(user_list[i].user) == to_lower(name)) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+void init_seats(show& the_show){
+	for (int i = 0; i < ROWS; i++) {
+		for (int j = 0; j < COLS; j++) {
+			the_show.seat_map[i][j] = false;
+		}
+	}
+}
+
+int count_free_seats(const show& the_show) {
+	int count = 0;
+	for (int i = 0; i < ROWS; i++) {
+		for (int j = 0; j < COLS; j++) {
+			if (the_show.seat_map[i][j] == 'O') {
+				count++;
+			}
+		}
+	}
+	return count;
+}
