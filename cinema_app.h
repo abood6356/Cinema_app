@@ -119,7 +119,7 @@ void save_users(const users user_list[], int user_count);
 void rebuild_seat_maps(show shows[], int show_count, const booking bookings[], int booking_count);
 
 // ================= Phase 1: Customer + Accounts team (customer.cpp) =================
-// C1: start screen, login system (main() is in Programming project.cpp)
+// C1: start screen, login system (main() is in cinema_app.cpp) (DONE)
 int start_screen();                                       // 1 admin, 2 customer, 0 exit
 int check_login(const users user_list[], int user_count, std::string name,
 	std::string password, bool is_admin);                                     // logic: index or -1

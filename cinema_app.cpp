@@ -7,7 +7,7 @@ int main()
 
     int booking_count = 0;
 
-    users users[MAX_USERS] = {
+    users allusers[MAX_USERS] = {
         { 1, 1, "admin", "admin123" },     // Admin account (user_type = 1)
         { 0, 2, "ahmed", "pass123" }       // Customer account (user_type = 0)
     };
