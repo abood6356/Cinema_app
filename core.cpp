@@ -102,7 +102,7 @@ int find_user(const users user_list[], int user_count, string name) {
 void init_seats(show& the_show){
 	for (int i = 0; i < ROWS; i++) {
 		for (int j = 0; j < COLS; j++) {
-			the_show.seat_map[i][j] = false;
+			the_show.seat_map[i][j] = 'O';
 		}
 	}
 }
