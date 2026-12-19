@@ -1,9 +1,11 @@
 ﻿#include "cinema_app.h"
 using namespace std;
 
+const int MAX_LOGIN_ATTEMPTS = 3;   // wrong-credential retries before giving up
+
 int main()
 {
-	booking bookings[MAX_BOOKINGS];
+    booking bookings[MAX_BOOKINGS];
 
     int booking_count = 0;
 
@@ -31,11 +33,63 @@ int main()
 
     int show_count = 4;
 
-    // Initialize all seat maps to 'O' (free)
-    // Initialize all seat maps to 'O' (free)
-    for (int i = 0; i < MAX_SHOWS; i++) {
+    // Initialize the seat maps of the real shows to 'O' (free)
+    for (int i = 0; i < show_count; i++) {
         init_seats(shows[i]);
     }
 
+    while (true) {
+        int choice = start_screen();
+
+        if (choice == 0) {
+            break;  // Exit chosen on the start screen
+        }
+
+        if (choice == 1) {
+            // ----- Admin: the dashboard opens only after a successful login -----
+            int admin_index = -1;
+            for (int attempt = 1; attempt <= MAX_LOGIN_ATTEMPTS && admin_index == -1; attempt++) {
+                admin_index = login_console(allusers, user_count, true);
+                if (admin_index == -1 && attempt < MAX_LOGIN_ATTEMPTS) {
+                    cout << "Attempt " << attempt << " of " << MAX_LOGIN_ATTEMPTS << " failed.\n";
+                }
+            }
+
+            if (admin_index != -1) {
+                admin_dashboard(movies, movie_count, shows, show_count, bookings, booking_count);
+            }
+            else {
+                cout << "\nToo many failed login attempts.\n";
+            }
+        }
+        else {
+            // ----- Customer -----
+            // Sign-up lives on the login screen here, because start_screen()
+            // is in customer.cpp and is read-only for this change.
+            cout << "\n=== Customer Login ===\n";
+            int action = read_int("1. Log in\n2. Sign up\nChoose an option: ", 1, 2);
+
+            if (action == 2) {
+                sign_up_console(allusers, user_count);
+            }
+
+            int customer_index = -1;
+            for (int attempt = 1; attempt <= MAX_LOGIN_ATTEMPTS && customer_index == -1; attempt++) {
+                customer_index = login_console(allusers, user_count, false);
+                if (customer_index == -1 && attempt < MAX_LOGIN_ATTEMPTS) {
+                    cout << "Attempt " << attempt << " of " << MAX_LOGIN_ATTEMPTS << " failed.\n";
+                }
+            }
+
+            if (customer_index != -1) {
+                customer_dashboard(allusers[customer_index].user, movies, movie_count,
+                    shows, show_count, bookings, booking_count);
+            }
+            else {
+                cout << "\nToo many failed login attempts.\n";
+            }
+        }
+    }
+
+    return 0;
 }
-    
