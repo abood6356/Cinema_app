@@ -33,10 +33,14 @@ int main()
 
     int show_count = 4;
 
-    // Initialize the seat maps of the real shows to 'O' (free)
-    for (int i = 0; i < show_count; i++) {
-        init_seats(shows[i]);
-    }
+    // Load saved data; if a file is missing, the sample data above is kept.
+    load_users(allusers, user_count);
+    load_movies(movies, movie_count);
+    load_shows(shows, show_count);
+    load_bookings(bookings, booking_count);
+
+    // Rebuild seat maps so seats from active bookings stay booked.
+    rebuild_seat_maps(shows, show_count, bookings, booking_count);
 
     while (true) {
         int choice = start_screen();
@@ -90,6 +94,12 @@ int main()
             }
         }
     }
+
+    // Persist all data before leaving.
+    save_users(allusers, user_count);
+    save_movies(movies, movie_count);
+    save_shows(shows, show_count);
+    save_bookings(bookings, booking_count);
 
     return 0;
 }

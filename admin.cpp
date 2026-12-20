@@ -2,6 +2,7 @@
 // Dummy bodies: they compile and return a placeholder. Replace each TODO.
 #include "cinema_app.h"
 #include <iomanip>
+#include <fstream>
 using namespace std;
 
 // ---------- A1 + A2: dashboard, movies, shows ----------
@@ -235,12 +236,276 @@ void revenue_report(const booking bookings[], int booking_count, const show show
 }
 
 // ---------- A1 + A2 + A3: file I/O ----------
-bool load_movies(movie movies[], int& movie_count) { return false; } // TODO
-bool load_shows(show shows[], int& show_count) { return false; } // TODO
-bool load_bookings(booking bookings[], int& booking_count) { return false; } // TODO
-bool load_users(users user_list[], int& user_count) { return false; } // TODO
-void save_movies(const movie movies[], int movie_count) {} // TODO
-void save_shows(const show shows[], int show_count) {} // TODO
-void save_bookings(const booking bookings[], int booking_count) {} // TODO
-void save_users(const users user_list[], int user_count) {} // TODO
-void rebuild_seat_maps(show shows[], int show_count, const booking bookings[], int booking_count) {} // TODO
+void save_movies(const movie movies[], int movie_count)
+{
+
+    ofstream file("movies.txt");
+    if (!file.is_open())
+    {
+        cout << "Error opening this file" << endl;
+        return;
+    }
+    file << movie_count << endl;
+    for (int i = 0; i < movie_count;i++)
+    {
+        file << movies[i].ID << endl
+            << movies[i].genre << endl
+            << movies[i].title << endl
+            << movies[i].ticket_price << endl
+            << movies[i].duration << endl;
+    }
+    file.close();
+}
+//read
+bool load_movies(movie movies[], int& movie_count)
+{
+    ifstream file("movies.txt");
+    if (!file.is_open())
+    {
+        return false;
+    }
+    file >> movie_count;
+    if (file.fail() || movie_count<0 || movie_count> MAX_MOVIES)
+    {
+        movie_count = 0;
+        return false;
+    }
+    for (int i = 0; i < movie_count;i++)
+    {
+        file >> movies[i].ID;
+        getline(file >> ws, movies[i].genre);
+        getline(file >> ws, movies[i].title);
+        file >> movies[i].ticket_price;
+        file >> movies[i].duration;
+        if (file.fail())
+        {
+            movie_count = 0;
+            return false;
+        }
+
+    }
+    file.close();
+    return true;
+}
+
+void save_shows(const show shows[], int show_count)
+{
+    ofstream file("shows.txt");
+    if (!file.is_open())
+    {
+        cout << "Error opening this file" << endl;
+        return;
+    }
+    file << show_count << endl;
+    for (int d = 0; d < show_count;d++)
+    {
+        file << shows[d].ID << endl
+            << shows[d].movie_ID << endl
+            << shows[d].hall_number << endl
+            << shows[d].day << endl
+            << shows[d].month << endl
+            << shows[d].year << endl
+            << shows[d].show_time_hrs << endl
+            << shows[d].show_time_min << endl;
+    }
+    file.close();
+}
+
+bool load_shows(show shows[], int& show_count)
+{
+    ifstream file("shows.txt");
+    if (!file.is_open())
+    {
+        return false;
+    }
+    file >> show_count;
+    if (file.fail() || show_count<0 || show_count> MAX_SHOWS)
+    {
+        show_count = 0;
+        return false;
+    }
+    for (int i = 0; i < show_count;i++)
+    {
+        file >> shows[i].ID
+            >> shows[i].movie_ID
+            >> shows[i].hall_number
+            >> shows[i].day
+            >> shows[i].month
+            >> shows[i].year
+            >> shows[i].show_time_hrs
+            >> shows[i].show_time_min;
+
+        if (file.fail())
+        {
+            show_count = 0;
+            return false;
+        }
+
+
+    }
+
+    file.close();
+    return true;
+
+}
+
+
+void save_bookings(const booking bookings[], int booking_count)
+{
+    ofstream file("bookings.txt");
+    if (!file.is_open())
+    {
+        cout << "Error opening this file" << endl;
+        return;
+    }
+    file << booking_count << endl;
+    for (int i = 0; i < booking_count;i++)
+    {
+        file << bookings[i].customer_name << endl
+            << bookings[i].ID << endl
+            << bookings[i].show_ID << endl
+            << bookings[i].status << endl
+            << bookings[i].total_price << endl
+            << bookings[i].number_of_seats << endl;
+        for (int x = 0;x < ROWS;x++)
+        {
+            for (int y = 0;y < COLS;y++)
+            {
+                file << bookings[i].booked_seats[x][y] << " ";
+            }
+            file << endl;
+        }
+
+    }
+    file.close();
+}
+
+bool load_bookings(booking bookings[], int& booking_count)
+{
+    ifstream file("bookings.txt");
+    if (!file.is_open())
+    {
+        return false;
+    }
+    file >> booking_count;
+    if (file.fail() || booking_count<0 || booking_count> MAX_BOOKINGS)
+    {
+        booking_count = 0;
+        return false;
+    }
+    for (int i = 0; i < booking_count;i++)
+    {
+        getline(file >> ws, bookings[i].customer_name);
+        file >> bookings[i].ID
+            >> bookings[i].show_ID
+            >> bookings[i].status
+            >> bookings[i].total_price
+            >> bookings[i].number_of_seats;
+        for (int x = 0;x < ROWS;x++)
+        {
+            for (int y = 0;y < COLS;y++)
+            {
+                file >> bookings[i].booked_seats[x][y];
+            }
+        }
+
+        if (file.fail())
+        {
+            booking_count = 0;
+            return false;
+        }
+    }
+    file.close();
+    return true;
+}
+
+void save_users(const users user_list[], int user_count)
+{
+    ofstream file("users.txt");
+    if (!file.is_open())
+    {
+        cout << "Error opening this file " << endl;
+        return;
+    }
+    file << user_count << endl;
+    for (int f = 0;f < user_count; f++)
+    {
+        file << user_list[f].ID << endl
+            << user_list[f].user << endl
+            << user_list[f].password << endl
+            << user_list[f].user_type << endl;
+    }
+    file.close();
+}
+bool load_users(users user_list[], int& user_count)
+{
+    ifstream file("users.txt");
+    if (!file.is_open())
+    {
+        return false;
+    }
+    file >> user_count;
+    if (file.fail() || user_count<0 || user_count> MAX_USERS)
+    {
+        user_count = 0;
+        return false;
+    }
+    for (int i = 0; i < user_count;i++)
+    {
+        file >> user_list[i].ID;
+        getline(file >> ws, user_list[i].user);
+        getline(file >> ws, user_list[i].password);
+        file >> user_list[i].user_type;
+
+        if (file.fail())
+        {
+            user_count = 0;
+            return false;
+        }
+
+    }
+    file.close();
+    return true;
+}
+
+void rebuild_seat_maps(show shows[], int show_count, const booking bookings[], int booking_count)
+{
+    // TO MAKE ALL SEATS AVAILABLE FOR COSTUMERS TO BOOK 
+    for (int i = 0; i < show_count; i++)
+    {
+        for (int r = 0; r < ROWS; r++)
+        {
+            for (int c = 0;c < COLS;c++)
+            {
+                shows[i].seat_map[r][c] = 'O';
+
+            }
+        }
+    }
+
+
+    //3ayzeen nebda2 neshof el booking ba2a w kda 
+    for (int i = 0; i < booking_count; i++)
+    {
+        if (bookings[i].status == true)
+        {
+            for (int j = 0; j < show_count; j++)
+            {
+                if (bookings[i].show_ID == shows[j].ID)
+                {
+                    for (int r = 0;r < ROWS;r++)
+                    {
+                        for (int c = 0;c < COLS; c++)
+                        {
+                            if (bookings[i].booked_seats[r][c] == true)
+                            {
+                                shows[j].seat_map[r][c] = 'X';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+}
