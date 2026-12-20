@@ -1,4 +1,4 @@
-*
+﻿*
 !*/
 !*.cpp
 !*.h
@@ -6,5 +6,11 @@
 !README.md
 !CMakeLists.txt
 !CMakePresets.json
+!*.ui
+!*.qrc
+!*.qss
+!*.png
+!*.svg
+!*.md
 out/
 .vs/
