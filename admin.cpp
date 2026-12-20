@@ -1,5 +1,6 @@
 ﻿// Phase 1: Admin team (A1, A2, A3).
-// Dummy bodies: they compile and return a placeholder. Replace each TODO.
+// A1 + A2 merged from the Project_A3.cpp prototype and the pushed Cinema_app version.
+// Every function here matches the declarations in cinema_app.h.
 #include "cinema_app.h"
 #include <iomanip>
 #include <fstream>
@@ -8,14 +9,85 @@ using namespace std;
 // ---------- A1 + A2: dashboard, movies, shows ----------
 static bool blank(const string& s) { return s.find_first_not_of(" \t\r\n") == string::npos; }
 
+// Menu screens from the prototype: each prints its menu and returns the choice.
+// 5ode balek el choice dah howa elle hta5deeh mn function el dashboard lamma t3ml return
+// (0 = Back / Log out in every menu, same as the other screens in the program)
+static int dashboard() {
+	cout << "\n==========================================\n";
+	cout << "        CINEMA BOOKING - ADMIN PANEL\n";
+	cout << "==========================================\n";
+	cout << "  Logged in as: Admin" << "\n\n";
+
+	// Options
+	cout << "  1. Manage Movies and Shows\n";
+	cout << "  2. View Reports\n";
+	cout << "  0. Log out\n\n";
+	return read_int("  Choice: ", 0, 2);   // read_int re-asks on letters or out of range
+}
+
+static int Movies_Shows() {
+	cout << "\n------------------------------------\n";
+	cout << "     MANAGE MOVIES AND SHOWS\n";
+	cout << "------------------------------------\n";
+	cout << "  1. Add a new movie\n";
+	cout << "  2. Add a new show\n";
+	cout << "  3. View all movies and shows\n";
+	cout << "  0. Back\n\n";
+	return read_int("  Choice: ", 0, 3);
+}
+
+//REPORT display
+static int report() {
+	cout << "\n------------------------------------\n";
+	cout << "              REPORTS\n";
+	cout << "------------------------------------\n";
+	cout << "  1. Occupancy report\n";
+	cout << "  2. Total revenue report\n";
+	cout << "  0. Back\n\n";
+	return read_int("  Choice: ", 0, 2);
+}
+
+// el menus ely fo2 btraga3 el choice, el 3 functions dol bye3mlo el if conditions
+void admin_dashboard(movie movies[], int& movie_count, show shows[], int& show_count,
+	const booking bookings[], int booking_count) {
+	int choice = -1;
+	while (choice != 0) {
+		choice = dashboard();
+		if (choice == 1) manage_movies_menu(movies, movie_count, shows, show_count);
+		else if (choice == 2) reports_menu(movies, movie_count, shows, show_count, bookings, booking_count);
+	}
+	cout << "Logged out.\n";
+}
+
+void manage_movies_menu(movie movies[], int& movie_count, show shows[], int& show_count) {
+	int choice = -1;
+	while (choice != 0) {
+		choice = Movies_Shows();
+		if (choice == 1) add_movie_console(movies, movie_count);
+		else if (choice == 2) add_show_console(shows, show_count, movies, movie_count);
+		else if (choice == 3) list_movies_and_shows(movies, movie_count, shows, show_count);
+	}
+}
+
+void reports_menu(const movie movies[], int movie_count, const show shows[], int show_count,
+	const booking bookings[], int booking_count) {
+	int choice = -1;
+	while (choice != 0) {
+		choice = report();
+		if (choice == 1) occupancy_report(shows, show_count, movies, movie_count);
+		else if (choice == 2) revenue_report(bookings, booking_count, shows, show_count, movies, movie_count);
+	}
+}
+
 // ---------- A1 ----------
+//Add Movies
 result add_movie(movie movies[], int& movie_count, string title, string genre,
 	int duration, int ticket_price) {
-	if (movie_count >= MAX_MOVIES) return FULL;
+	if (movie_count >= MAX_MOVIES) return FULL;   // el array full, ma-n3melsh add
 	if (blank(title) || blank(genre) || duration <= 0 || ticket_price <= 0) return INVALID;
-	int id = (movie_count == 0) ? 1 : movies[movie_count - 1].ID + 1;
+	int id = (movie_count == 0) ? 1 : movies[movie_count - 1].ID + 1;   // next ID (last ID + 1, so loaded files never repeat an ID)
 	movies[movie_count] = { id, title, genre, duration, ticket_price };
-	movie_count++;
+	movie_count++;   // nafs sabb enn el indecis a2al mn el size w ana 3ayza asta5dem el size
 	return OK;
 }
 
@@ -26,7 +98,10 @@ void add_movie_console(movie movies[], int& movie_count) {
 	int duration = read_int("Duration (minutes): ", 1, 600);
 	int price = read_int("Ticket price: ", 1, 100000);
 	result res = add_movie(movies, movie_count, title, genre, duration, price);
-	if (res == OK) cout << "Movie added with ID " << movies[movie_count - 1].ID << ".\n";
+	if (res == OK) {
+		cout << "Movie added with ID " << movies[movie_count - 1].ID << ".\n";
+		save_movies(movies, movie_count);   // save right after the change
+	}
 	else if (res == FULL) cout << "Cannot add: movie limit reached.\n";
 	else cout << "Invalid movie details.\n";
 }
@@ -44,17 +119,74 @@ void print_shows_of_movie(int movie_ID, const show shows[], int show_count) {
 	if (!any) cout << "   No shows.\n";
 }
 
+// the prototype's Display_movies_shows
 void list_movies_and_shows(const movie movies[], int movie_count, const show shows[], int show_count) {
-	cout << "\n=== Movies and Shows ===\n";
-	if (movie_count == 0) { cout << "No movies yet.\n"; return; }
+	cout << left;                       // align text to the left (fe bdayet kol setw)
+	cout << "\n================ MOVIES =================\n";
+	cout << setw(5) << "ID"
+		<< setw(20) << "Title"
+		<< setw(12) << "Genre"
+		<< setw(18) << "Duration (min)"
+		<< "Price\n";
+	cout << "------------------------------------------------\n";
+
+	//for loops for priting Movies
 	for (int i = 0; i < movie_count; i++) {
-		cout << movies[i].ID << ". " << movies[i].title << " (" << movies[i].genre << ") "
-			<< movies[i].duration << " min, price " << movies[i].ticket_price << "\n";
-		print_shows_of_movie(movies[i].ID, shows, show_count);
+		cout << setw(5) << movies[i].ID
+			<< setw(20) << movies[i].title
+			<< setw(12) << movies[i].genre
+			<< setw(18) << movies[i].duration
+			<< movies[i].ticket_price
+			<< endl;
 	}
+
+	//for loops for printing shows
+	cout << left;
+	cout << "\n================ SHOWS =================\n";
+	cout << setw(5) << "ID"
+		<< setw(20) << "Movie"
+		<< setw(7) << "Hall"
+		<< setw(12) << "Date"
+		<< "Time\n";
+	cout << "------------------------------------------------\n";
+
+	for (int i = 0; i < show_count; i++) {
+		cout << setw(5) << shows[i].ID;
+
+		//loop for printing the name of the movie
+		string name = "?";
+		for (int j = 0; j < movie_count; j++) {
+			if (shows[i].movie_ID == movies[j].ID) {
+				name = movies[j].title;
+				break;
+			}
+		}
+		cout << setw(20) << name;
+
+		cout << setw(7) << shows[i].hall_number
+			<< setw(12) << (to_string(shows[i].day) + "/" + to_string(shows[i].month) + "/" + to_string(shows[i].year))
+			<< format_time(shows[i].show_time_hrs, shows[i].show_time_min)
+			<< endl;
+	}
+	cout << right;   // put the alignment back for the rest of the program
 }
 
 // ---------- A2 ----------
+//Add Shows
+//First checker
+// 1- (If movie exists): find_movie() in core.cpp does the prototype's movie_exist()
+//    34an yraga3le el index w ana h3raf ageeb alba2e
+
+// 2- (if time valid)
+static bool time_valid(int hour, int min) {
+	if (hour < 0 || hour > 23 || min > 59 || min < 0) {
+		return false;
+	}
+	return true;
+}
+
+// 3- (if hall clashes) - the prototype returned false on a clash, the header wants true.
+//    Compares the two time ranges (start .. start + duration) on the same hall and date.
 bool hall_clashes(const show shows[], int show_count, const movie movies[], int movie_count,
 	int hall_number, int day, int month, int year, int hrs, int min, int duration) {
 	int start = hrs * 60 + min, end = start + duration;
@@ -69,12 +201,13 @@ bool hall_clashes(const show shows[], int show_count, const movie movies[], int 
 	return false;
 }
 
+//Second add shows
 result add_show(show shows[], int& show_count, const movie movies[], int movie_count,
 	int movie_ID, int hall_number, int day, int month, int year, int hrs, int min) {
 	int m = find_movie(movies, movie_count, movie_ID);
 	if (m == -1) return NOT_FOUND;
-	if (show_count >= MAX_SHOWS) return FULL;
-	if (hrs < 0 || hrs > 23 || min < 0 || min > 59 || hall_number < 1
+	if (show_count >= MAX_SHOWS) return FULL;   // el array full, ma-n3melsh add
+	if (!time_valid(hrs, min) || hall_number < 1
 		|| day < 1 || day > 31 || month < 1 || month > 12 || year < 2000) return INVALID;
 	if (hall_clashes(shows, show_count, movies, movie_count, hall_number, day, month, year,
 		hrs, min, movies[m].duration)) return CLASH;
@@ -83,7 +216,7 @@ result add_show(show shows[], int& show_count, const movie movies[], int movie_c
 	s.movie_ID = movie_ID; s.hall_number = hall_number;
 	s.day = day; s.month = month; s.year = year;
 	s.show_time_hrs = hrs; s.show_time_min = min;
-	init_seats(s);
+	init_seats(s);   // Initialize Seat Map (all 'O')
 	show_count++;
 	return OK;
 }
@@ -101,47 +234,14 @@ void add_show_console(show shows[], int& show_count, const movie movies[], int m
 	int hrs = read_int("Hour (0-23): ", 0, 23);
 	int min = read_int("Minute (0-59): ", 0, 59);
 	result res = add_show(shows, show_count, movies, movie_count, movie_ID, hall, day, month, year, hrs, min);
-	if (res == OK) cout << "Show added with ID " << shows[show_count - 1].ID << ".\n";
+	if (res == OK) {
+		cout << "Show added with ID " << shows[show_count - 1].ID << ".\n";
+		save_shows(shows, show_count);   // save right after the change
+	}
 	else if (res == NOT_FOUND) cout << "No movie with that ID.\n";
 	else if (res == FULL) cout << "Cannot add: show limit reached.\n";
 	else if (res == CLASH) cout << "That hall is already in use at that time.\n";
 	else cout << "Invalid date or time.\n";
-}
-
-// ---------- menus ----------
-void manage_movies_menu(movie movies[], int& movie_count, show shows[], int& show_count) {
-	int choice = -1;
-	while (choice != 0) {
-		cout << "\n=== Manage Movies and Shows ===\n"
-			<< "1. Add a movie\n2. Add a show\n3. View all movies and shows\n0. Back\n";
-		choice = read_int("Choose an option: ", 0, 3);
-		if (choice == 1) add_movie_console(movies, movie_count);
-		else if (choice == 2) add_show_console(shows, show_count, movies, movie_count);
-		else if (choice == 3) list_movies_and_shows(movies, movie_count, shows, show_count);
-	}
-}
-
-void reports_menu(const movie movies[], int movie_count, const show shows[], int show_count,
-	const booking bookings[], int booking_count) {
-	int choice = -1;
-	while (choice != 0) {
-		cout << "\n=== Reports ===\n1. Occupancy report\n2. Revenue report\n0. Back\n";
-		choice = read_int("Choose an option: ", 0, 2);
-		if (choice == 1) occupancy_report(shows, show_count, movies, movie_count);
-		else if (choice == 2) revenue_report(bookings, booking_count, shows, show_count, movies, movie_count);
-	}
-}
-
-void admin_dashboard(movie movies[], int& movie_count, show shows[], int& show_count,
-	const booking bookings[], int booking_count) {
-	int choice = -1;
-	while (choice != 0) {
-		cout << "\n=== Admin Dashboard ===\n1. Manage movies and shows\n2. View reports\n0. Log out\n";
-		choice = read_int("Choose an option: ", 0, 2);
-		if (choice == 1) manage_movies_menu(movies, movie_count, shows, show_count);
-		else if (choice == 2) reports_menu(movies, movie_count, shows, show_count, bookings, booking_count);
-	}
-	cout << "Logged out.\n";
 }
 
 // ---------- A3: occupancy and revenue reports ----------
@@ -210,6 +310,9 @@ void occupancy_report(const show shows[], int show_count, const movie movies[], 
 				cout << "DATE :" << endl << shows[i].day << "/" << shows[i].month << "/" << shows[i].year << endl;
 				cout << "TIME :" << format_time(shows[i].show_time_hrs, shows[i].show_time_min) << endl;
 				cout << "HALL :" <<endl<< shows[i].hall_number << endl;
+				int free_seats = count_free_seats(shows[i]);   // spec: booked, free AND percentage
+				cout << "BOOKED SEATS :" << endl << ROWS * COLS - free_seats << endl;
+				cout << "FREE SEATS :" << endl << free_seats << endl;
 				cout << "THE OCCUPANCY :" <<endl<< fixed << setprecision(1) << occupancy_percent(shows[i]) << "%"<< endl;
 				cout << "THE SHOW ID IS :" <<endl<< shows[i].ID << endl;
 				cout << "****************************************************************" << endl;

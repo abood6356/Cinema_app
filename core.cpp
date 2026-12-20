@@ -1,6 +1,7 @@
 ﻿// Phase 0: shared helpers used by both teams.
 // done
 #include "cinema_app.h"
+#include <cstdlib>
 using namespace std;
 
 int read_int(string prompt, int min, int max) {
@@ -9,6 +10,10 @@ int read_int(string prompt, int min, int max) {
 		cout << prompt;
 		cin >> input;
 
+		if (cin.eof()) {   // input closed (Ctrl+D / Ctrl+Z): stop instead of looping forever
+			cout << "\nInput closed. Exiting.\n";
+			exit(0);
+		}
 		if (cin.fail()) {
 			cin.clear();
 			cin.ignore(10000, '\n');
@@ -31,6 +36,10 @@ string read_line(string prompt) {
 	while (true) {
 		cout << prompt;
 		getline(cin, input);
+		if (cin.eof() && input.empty()) {   // input closed: stop instead of looping forever
+			cout << "\nInput closed. Exiting.\n";
+			exit(0);
+		}
 		if (input.find_first_not_of(" \t\r\n") == string::npos) { //checks if input string is empty or all spaces
 			cout << "Input cannot be empty" << endl;
 			continue;

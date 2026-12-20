@@ -8,7 +8,7 @@ const int ROWS = 5;
 const int COLS = 8;
 const int MAX_MOVIES = 10;
 const int MAX_SHOWS = 10;
-const int MAX_BOOKINGS = 10;
+const int MAX_BOOKINGS = 100;   // cancelled bookings keep their slot, so 10 ran out after 10 bookings in total
 const int MAX_USERS = 10;
 const int DISCOUNT_MIN_SEATS = 4;   // 10% off when booking this many seats or more
 

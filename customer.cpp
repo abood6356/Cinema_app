@@ -65,6 +65,7 @@ void sign_up_console(users user_list[], int& user_count){
 
 	if (res == OK) {
 		cout << "Account created successfully! You can now log in.\n";
+		save_users(user_list, user_count);   // save right after the change
 	}
 	else if (res == FULL) {
 		cout << "Cannot create account: user limit reached.\n";
@@ -93,8 +94,9 @@ void customer_dashboard(string customer_name, const movie movies[], int movie_co
 		switch (choice) {
 		case 1:
 			for (int i = 0; i < movie_count; i++) {
-				cout << movies[i].ID << " " << movies[i].title << " (" << movies[i].genre << ") " << endl << "Duration: " << movies[i].duration << endl << "Ticket Price: " << movies[i].ticket_price;
-				cout << endl << endl;
+				cout << movies[i].ID << " " << movies[i].title << " (" << movies[i].genre << ") " << endl << "Duration: " << movies[i].duration << endl << "Ticket Price: " << movies[i].ticket_price << endl;
+				print_shows_of_movie(movies[i].ID, shows, show_count);   // spec: view movies AND their shows
+				cout << endl;
 			}
 			break;
 		case 2:
@@ -278,7 +280,10 @@ void book_seats_console(string customer_name, const movie movies[], int movie_co
 	}
 
 	result res = book_seats(shows[s], movies[m], bookings, booking_count, customer_name, rows, cols, n);
-	if (res == OK) { print_ticket(bookings[booking_count - 1], shows[s], movies[m]); }
+	if (res == OK) {
+		print_ticket(bookings[booking_count - 1], shows[s], movies[m]);
+		save_bookings(bookings, booking_count);   // save right after the change (seat maps are rebuilt from bookings on load)
+	}
 	else if (res == FULL) { cout << "Booking limit reached.\n"; }
 	else if (res == SEAT_TAKEN) { cout << "One of those seats was just taken. Nothing was booked.\n"; }
 	else { cout << "Could not book the seats.\n"; }
@@ -352,6 +357,7 @@ void cancel_booking_console(string customer_name, booking bookings[], int bookin
 		int b = find_booking(bookings, booking_count, id);
 		cout << "Booking #" << id << " cancelled. Its seats are free again.\n";
 		cout << "Refund: " << bookings[b].total_price << "\n";
+		save_bookings(bookings, booking_count);   // save right after the change
 	}
 	else if (res == NOT_FOUND) {
 		cout << "No booking found for that ID.\n";
